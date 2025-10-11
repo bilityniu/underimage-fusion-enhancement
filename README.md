@@ -1,205 +1,81 @@
-# Underwater Image Enhancement using Color Balance and Fusion
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![MATLAB](https://img.shields.io/badge/MATLAB-R2015a+-orange.svg)
-![Status](https://img.shields.io/badge/status-active-green.svg)
+# Underimage Fusion Enhancement
 
-A MATLAB implementation of the underwater image enhancement algorithm described in the paper **"Color Balance and Fusion for Underwater Image Enhancement"** by Ancuti et al.
+A small MATLAB-based project for enhancing and fusing underexposed / low-quality images using multi-scale fusion and simple color/contrast corrections. The repository contains MATLAB scripts and functions for weight computation, pyramid decomposition/reconstruction, saliency and color compensation, and objective image quality metrics.
 
-## 📖 Overview
+## Highlights
 
-This repository implements a single-image underwater enhancement technique that addresses the major issues of underwater photography:
-- **Color distortion** caused by wavelength-dependent light absorption
-- **Low contrast** due to light scattering 
-- **Reduced visibility** from suspended particles in water
-- **Bluish/greenish color casts** from selective wavelength absorption
+- Multi-scale image fusion using Gaussian/Laplacian pyramids.
+- Color compensation (red/blue), gamma correction, and simple color balance helpers.
+- Perceptual and objective quality metrics (UIQM, UCIQE, UICM, UISM) for evaluation.
+- Utilities for saliency detection, sharpening, and contrast enhancement.
 
-The algorithm uses a fusion-based approach that combines two enhanced versions of the original degraded image through multi-scale blending to produce visually appealing results.
+## Requirements
 
-## 🔬 Algorithm Overview
+- MATLAB (tested with R2018a+). Core functionality uses basic MATLAB functions.
+- Image Processing Toolbox recommended for convenient image IO and visualization, but not strictly required for all scripts.
 
-### Key Components
+## Quick start
 
-1. **White Balancing**: Removes color casts using Gray World algorithm
-2. **Gamma Correction**: Enhances brightness and visibility  
-3. **Image Sharpening**: Improves edge definition and detail
-4. **Multi-scale Fusion**: Combines enhanced images using Laplacian pyramids
+1. Open MATLAB and set the project folder on the path, or change directory to the project root.
 
-### Processing Pipeline
-
-```
-Input Image → White Balance → Gamma Correction → Sharpening
-                    ↓              ↓              ↓
-              Weight Maps ← Fusion Process ← Enhanced Output
-```
-
-### Weight Maps Used
-
-- **Laplacian Contrast Weight**: Promotes regions with high contrast
-- **Saliency Weight**: Highlights important image regions  
-- **Saturation Weight**: Emphasizes well-saturated areas
-
-## 🚀 Features
-
-- ✅ Single image processing (no specialized hardware required)
-- ✅ No prior knowledge of underwater conditions needed
-- ✅ Effective color correction and contrast enhancement
-- ✅ Multi-scale fusion strategy to avoid artifacts
-- ✅ Suitable for real-time applications
-- ✅ Compatible with both images and videos
-
-## 📋 Requirements
-
-- **MATLAB R2015a** or later
-- **Image Processing Toolbox**
-- **Computer Vision Toolbox** (recommended)
-
-## 💻 Installation
-
-1. **Clone the repository**:
-   ```bash 
-   cd underimage-fusion-enhancement
-   ```
-
-2. **Open MATLAB** and navigate to the project directory
-
-3. **Add the project folder to MATLAB path**:
-   ```matlab
-   addpath(genpath('./'));
-   ```
-
-## 🎯 Usage
-
-### Basic Usage
+In MATLAB:
 
 ```matlab
-% Load underwater image
-input_image = imread('underwater_image.jpg');
-
-% Apply enhancement
-enhanced_image = underwater_enhance(input_image);
-
-% Display results
-figure;
-subplot(1,2,1); imshow(input_image); title('Original');
-subplot(1,2,2); imshow(enhanced_image); title('Enhanced');
+cd('d:/mini/underimage-fusion-enhancement')
+addpath(genpath(pwd))
+main
 ```
 
-### Advanced Parameters
+ 
 
-```matlab
-% Customize enhancement parameters
-options.gamma = 1.2;           % Gamma correction value
-options.sharpen_factor = 0.8;  % Sharpening intensity
-options.wb_method = 'grayworld'; % White balance method
+`main.m` is the entry script used to run the default fusion pipeline. Input images should be placed in the `image/` folder; outputs are written to `result/`.
 
-enhanced_image = underwater_enhance(input_image, options);
-```
+## File overview
 
-### Batch Processing
+Key files and their purpose:
 
-```matlab
-% Process multiple images
-input_folder = 'input_images/';
-output_folder = 'enhanced_images/';
+- `main.m` — Example driver script for running the fusion/enhancement pipeline.
+- `laplacian_pyramid.m`, `gaussian_pyramid.m`, `pyramid_reconstruct.m` — Pyramid decomposition / reconstruction utilities.
+- `norm_weight.m`, `lapweight.m`, `Saturation_weight.m` — Weight map computations used during fusion.
+- `saliency_detection.m` — Saliency map computation used as one of the fusion weights.
+- `sharp.m` — Image sharpening helper.
+- `simple_color_balance.m`, `gammaCorrection.m`, `blueCompensate.m`, `redCompensate.m` — Color and exposure correction utilities.
+- `rgb_to_lab.m`, `lab_to_rgb.m`, `rgb2lab_n.m` — Color space conversions.
+- `hisStretching.m` — Histogram-based stretching.
+- `UCIQE.m`, `UICM.m`, `UIConM.m`, `UIQM.m`, `UISM.m` — Image quality metrics and supporting files.
+- `image/` — Example input images (place your images here).
+- `result/` — Output folder where processed / fused images are written.
 
-batch_enhance_underwater(input_folder, output_folder);
-```
+There are several other small helper scripts; filenames are descriptive — see the repository root for the full list.
 
-## 📁 Project Structure
+## Usage notes and ideas
 
-```
-underimage-fusion-enhancement/
-├── README.md
-├── LICENSE
-├── src/
-│   ├── underwater_enhance.m      % Main enhancement function
-│   ├── white_balance.m           % White balancing implementation
-│   ├── gamma_correction.m        % Gamma correction
-│   ├── image_sharpening.m        % Sharpening algorithm
-│   ├── multiscale_fusion.m       % Multi-scale fusion
-│   └── weight_maps.m             % Weight map calculations
-├── examples/
-│   ├── sample_images/            % Test images
-│   ├── demo.m                    % Demonstration script
-│   └── batch_process.m           % Batch processing example
-├── results/                      % Output images
-└── docs/                         % Documentation
-```
+- To process a custom image, add it to the `image/` folder and edit `main.m` to select it or adapt the script to iterate through the folder.
+- The pipeline is modular: you can replace or tune weight maps (for example, tweak saliency, saturation, or laplacian weights) and then re-run pyramid fusion.
+- For reproducible experiments, log parameters and output filenames in `main.m` or add a wrapper that accepts parameters.
 
-## 🎨 Results
+## Evaluation
 
-### Visual Comparison
+The repository includes implementations of common underwater image quality metrics (UIQM, UCIQE, UICM, UISM). Use them to compare variants of the pipeline. Example usage is found in the metric files; typically they accept an RGB image and return a scalar score.
 
-| Original | Enhanced |
-|----------|----------|
-| ![Original](./image/1.jpg) | ![Enhanced](./result/1.jpg) |
+## Limitations
 
-### Performance Metrics
+- This project is a research/educational codebase implemented in MATLAB. It is not optimized for production or large batch processing.
+- GPU acceleration is not implemented — speed depends on MATLAB and your CPU.
 
-- **PSNR**: Improved by 15-20%
-- **SSIM**: Enhanced structural similarity
-- **UCIQE**: Better underwater color quality
-- **Processing Time**: ~2-3 seconds per image
+## Contributing
 
-## 🔧 Algorithm Parameters
+If you'd like to contribute, please:
 
-| Parameter | Default | Range | Description |
-|-----------|---------|-------|-------------|
-| `gamma` | 1.0 | 0.5-2.0 | Gamma correction factor |
-| `sharpen_factor` | 1.0 | 0.0-2.0 | Sharpening intensity |
-| `wb_threshold` | 0.1 | 0.05-0.2 | White balance threshold |
-| `fusion_levels` | 5 | 3-7 | Multi-scale pyramid levels |
+1. Fork the repository.
+2. Add tests or examples if you change behavior.
+3. Open a pull request with a clear description of the change.
 
-## 📊 Evaluation Metrics
+## License
 
-The algorithm can be evaluated using various metrics:
+No license file is included in this repository. If you want to open-source the project, consider adding an `LICENSE` (for example MIT) so others know how they may use the code.
 
-```matlab
-% Calculate quality metrics
-psnr_val = calculate_psnr(original, enhanced);
-ssim_val = ssim(original, enhanced);
-uciqe_val = calculate_uciqe(enhanced);
-uiqm_val = calculate_uiqm(enhanced);
-```
+## Contact
 
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit issues, feature requests, or pull requests.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📚 References
-
-1. **Original Paper**: 
-   - Ancuti, C., Ancuti, C.O., Haber, T., & Bekaert, P. (2012). *Enhancing underwater images and videos by fusion*. CVPR 2012.
-   - Ancuti, C.O., Ancuti, C., Haber, T., & Bekaert, P. (2017). *Color Balance and Fusion for Underwater Image Enhancement*. IEEE Transactions on Image Processing, 27(1), 379-393.
-
-2. **Related Work**:
-   - Drews Jr, P.L., et al. (2013). *Transmission estimation in underwater single images*. ICCV Workshops.
-   - Chiang, J.Y., & Chen, Y.C. (2012). *Underwater image enhancement by wavelength compensation and dehazing*. IEEE TIP.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Original algorithm by Ancuti et al.
-- Forked from [bilityniu/underimage-fusion-enhancement](https://github.com/bilityniu/underimage-fusion-enhancement)
-- MATLAB Image Processing community for valuable insights
-- Underwater photography community for test images and feedback
-
-
-
----
-
-⭐ **Star this repository if you find it helpful!**
-
-## 🔍 Keywords
-
-`underwater-image-enhancement` `image-processing` `matlab` `computer-vision` `color-correction` `multi-scale-fusion` `white-balance` `gamma-correction` `image-restoration` `opencv` `signal-processing`
+If you have questions or need help running the code, open an issue or contact the repository owner.
