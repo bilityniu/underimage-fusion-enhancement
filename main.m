@@ -12,12 +12,10 @@ figure, subplot(2,2,1)
 imshow(im1);
 xlabel('red channel compensate');
 
-% blue channel recover
-% In murky waters or high water levels or the presence of plankton in abundance that causes the blue channel to attenuate strongly,Supplement the blue channel
-% im1 = blueCompensate(im1);
-% subplot(2,3,3)
-% imshow(im1);
-% xlabel('blue channel compensate')
+% blue channel recover In murky waters or high water levels or the presence
+% of plankton in abundance that causes the blue channel to attenuate
+% strongly,Supplement the blue channel im1 = blueCompensate(im1);
+% subplot(2,3,3) imshow(im1); xlabel('blue channel compensate')
 
 % white balance enhancement
 im2 = simple_color_balance(im1);
